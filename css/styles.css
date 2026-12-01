@@ -1381,3 +1381,10 @@ body.sim-large .sim-barre select{max-width:210px}
 .calc-aide{font-size:12px;margin:0}
 @media (max-width:640px){.calc-fen{left:6px!important;right:6px!important;top:auto!important;bottom:6px!important;width:auto}.calc-aide{display:none}}
 .calc-t.zero{grid-column:span 2}
+.calc-ecran{border:1px solid var(--border);border-radius:10px;background:var(--bg);padding:6px 8px;display:flex;flex-direction:column;gap:4px}
+.calc-joli{min-height:40px;display:flex;align-items:center;justify-content:center;overflow-x:auto;font-size:18px}
+.calc-joli .katex-display{margin:0}
+.calc-ecran .calc-expr{font-size:13px;padding:5px 8px;background:var(--panel)}
+.calc-res .katex{font-size:1.05em}
+.calc-approx{font-size:13px;font-weight:500;color:var(--muted)}
+.calc-t.frac,.calc-t.sd{font-weight:700;color:var(--accent);border-color:var(--accent)}
