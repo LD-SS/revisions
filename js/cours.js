@@ -35,6 +35,7 @@ import { rendreBloc } from './synthese.js';
 import { resoudre } from './simu/moteur.js';
 import { svgCircuit, fmt, ETAT } from './vues/simulateur.js';
 import { monterCircuit } from './circuit.js';
+import { boutonCalc } from './calc.js';
 
 const INTERACTIFS = new Set(['qcm', 'nombre', 'labo', 'schema']);
 const lireProg = () => stockage.lire('cours', {}) || {};
@@ -166,7 +167,7 @@ export function lecteurCours(zone, cours, { docs = [], prefixe = '' } = {}) {
       return `<div class="crs-q${ok ? ' ok' : ''}" data-q="${esc(b.id)}" data-type="nombre">
         <div class="crs-qt">${icone('calculatrice')} ${enLigne(b.q)}</div>
         <form class="crs-n"><input type="text" inputmode="decimal" autocomplete="off" placeholder="ta réponse" aria-label="Réponse"${ok ? ` value="${esc(joliNb(b.reponse))}"` : ''}>
-          ${b.unite ? `<span class="crs-u">${esc(b.unite)}</span>` : ''}<button class="btn primary" type="submit">Vérifier</button>
+          ${b.unite ? `<span class="crs-u">${esc(b.unite)}</span>` : ''}<button class="btn primary" type="submit">Vérifier</button>${boutonCalc('crs-calc')}
           ${b.indice ? '<button class="btn crs-ind" type="button">Indice</button>' : ''}</form>
         <div class="crs-fb" ${ok ? '' : 'hidden'}>${ok ? retour(true, b) : ''}</div></div>`;
     }

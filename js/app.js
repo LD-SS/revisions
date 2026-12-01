@@ -28,8 +28,9 @@ import { vueExamen } from './vues/examen.js';
 import { majBoutonProposer, viderAttente } from './proposer.js';
 import { demarrerSynchro, adopterCompte } from './synchro.js';
 import { exigerAcces, ecranPerte } from './vues/acces.js';
+import { installerCalc } from './calc.js';
 
-const VERSION = '1.51.1 (notifications : infobulle qui dit quoi et où, liste « À traiter » dans Membres)';
+const VERSION = '1.52.0 (calculatrice scientifique dans chaque exercice ; maths ch12-ch13)';
 window.__version = VERSION;
 const vue = document.getElementById('vue');
 let nettoyer = null; // fonction fournie par la page affichée, appelée avant d'en changer
@@ -143,6 +144,7 @@ document.addEventListener('keydown', detailSource, true);
 
 /* ---------- Démarrage ---------- */
 async function demarrer() {
+  installerCalc();
   document.getElementById('brand-logo').innerHTML = icone('logo');
   document.getElementById('btn-chercher').innerHTML = icone('loupe');
   majBoutonProposer();

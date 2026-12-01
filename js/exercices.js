@@ -20,6 +20,7 @@ import { definirExerciceCourant, ouvrirProposition, estAuteur, boiteActive } fro
 import { svgSur } from './rendu.js';
 import { construire, CONSIGNES } from './geometrie.js';
 import { monterCircuit } from './circuit.js';
+import { boutonCalc } from './calc.js';
 
 const NOTES = { ok: { lib: 'Juste', val: 1 }, mid: { lib: 'Presque', val: 0.5 }, ko: { lib: 'Faux', val: 0 } };
 const LETTRES = 'abcdefghijklmnopqrstuvwxyz';
@@ -194,8 +195,8 @@ export function lecteurExercices(conteneur, tous, options = {}) {
     const questions = etape(++n, 'Questions', `
         <ol class="ex-items ${e.items.length > 1 ? '' : 'seul'}">${items}</ol>
         ${!etat.rep ? `<p class="ex-papier">${icone('crayon')} ${avecCases ? 'Résous sur ta feuille, tape tes résultats dans les cases et clique sur « Vérifier ».' : 'Résous sur ta feuille, puis ouvre la correction.'}</p>` : ''}
-        ${e.indice ? (etat.indice ? `<div class="ex-indice">${icone('ampoule')}<div>${texte(e.indice)}</div></div>`
-          : (!etat.rep ? `<button class="btn" data-action="indice">${icone('ampoule')} Un indice</button>` : '')) : ''}`);
+        ${e.indice && etat.indice ? `<div class="ex-indice">${icone('ampoule')}<div>${texte(e.indice)}</div></div>` : ''}
+        <div class="ex-outils">${e.indice && !etat.indice && !etat.rep ? `<button class="btn" data-action="indice">${icone('ampoule')} Un indice</button>` : ''}${boutonCalc()}</div>`);
     // 4. Correction
     let corps;
     if (etat.rep) {   // d'abord la réponse ; le développement du calcul s'ouvre à la demande
