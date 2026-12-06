@@ -29,7 +29,7 @@ export function imprimerEvaluation(ev, corrige) {
     ${ev.exercices.map((x, i) => `<section class="ie-ex"><div class="ie-intro"><h2>${i + 1}. ${esc(x.titre)}</h2>
       ${x.consigne ? `<div class="ie-consigne">${texte(x.consigne)}</div>` : ''}
       ${imgOk(corrige && x.imageCorr ? x.imageCorr : x.image) ? `<figure class="ie-fig"><img src="${corrige && x.imageCorr ? x.imageCorr : x.image}" alt=""></figure>` : ''}</div>
-      <ol class="ie-q">${x.items.map((it, k) => `<li><span class="ie-l">${x.items.length > 1 ? LETTRES[k] + ')' : ''}</span><div>${texte(it.q)}
+      <ol class="ie-q">${x.items.map((it, k) => `<li><span class="ie-l">${it.l ? esc(it.l) : x.items.length > 1 ? LETTRES[k] + ')' : ''}</span><div>${texte(it.q)}
         ${corrige ? `<div class="ie-rep"><b>Réponse :</b> ${texte(it.r)}</div>${(it.etapes || []).length ? `<ol class="ie-et">${it.etapes.map((e) => `<li>${texte(e)}</li>`).join('')}</ol>` : ''}`
           : `<div class="ie-zone" style="height:${zone(it)}cm"></div>`}</div></li>`).join('')}</ol></section>`).join('')}`;
   document.getElementById('impr-eval')?.remove();
