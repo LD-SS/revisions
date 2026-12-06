@@ -3,7 +3,7 @@
    ---------------------------------------------------------------------
    On résout sur sa feuille (comme à l'examen), puis on dévoile la correction
    étape par étape et on se note : Juste / Presque / Faux.
-   Exercice : { id, titre, consigne, niveau (1-3), tags?, page, doc?, complement?,
+   Exercice : { id, titre, consigne, niveau (1-3), tags?, page, doc?, complement?, serie? (type : rangée de puces),
                 indice?, simu? (circuit du simulateur), items: [{ q, r, etapes?: [..] }] }
      q / r / etapes : texte enrichi ($formule$, **gras**…), voir rendu.js.
    Les notes sont gardées dans ce navigateur (clé « exos »), pour la progression.
@@ -58,7 +58,10 @@ export function lecteurExercices(conteneur, tous, options = {}) {
   const prefixe = options.prefixe || '';
   const cle = (e) => e._cle || `${prefixe}/${e.id}`;
   for (const e of tous) preparerDessin(e);
-  const etat = { filtre: 'tous', liste: [], pos: 0, vus: 0, indice: false };
+  const etat = { filtre: 'tous', serie: '', liste: [], pos: 0, vus: 0, indice: false };
+  // Séries (champ « serie » : LED, Diodes, Zener…) : une rangée de puces pour n'afficher qu'un type d'exercice
+  const serieDe = (e) => e.serie || (e.origine?.labo ? 'Labo' : 'Autres');
+  const SERIES = tous.some((e) => e.serie) ? [...new Set(tous.map(serieDe))] : [];
 
   const avecCplt = tous.some((e) => e.complement);
   const FILTRES = [
@@ -69,6 +72,7 @@ export function lecteurExercices(conteneur, tous, options = {}) {
   function filtrer() {
     const t = lireNotes();
     return tous.filter((e) => {
+      if (etat.serie && serieDe(e) !== etat.serie) return false;
       const n = t[cle(e)];
       switch (etat.filtre) {
         case 'afaire': return !n;
@@ -102,6 +106,9 @@ export function lecteurExercices(conteneur, tous, options = {}) {
       <div class="ex-filtres" role="radiogroup" aria-label="Filtrer les exercices">
         ${FILTRES.map(([v, l]) => `<label class="chip"><input type="radio" name="exf" data-action="filtre" value="${v}" ${v === etat.filtre ? 'checked' : ''}><span>${l}</span></label>`).join('')}
       </div>
+      ${SERIES.length ? `<div class="ex-filtres ex-series" role="radiogroup" aria-label="Type d'exercice">
+        ${[['', 'Tous les types', tous.length], ...SERIES.map((v) => [v, v, tous.filter((e) => serieDe(e) === v).length])].map(([v, l, k]) => `<label class="chip"><input type="radio" name="exs" data-action="serie" value="${esc(v)}" ${v === etat.serie ? 'checked' : ''}><span>${esc(l)} <small>${k}</small></span></label>`).join('')}
+      </div>` : ''}
       <div class="ex-points" role="list" aria-label="Exercices">
         ${etat.liste.map((e, i) => {
           const note = t[cle(e)];
@@ -404,6 +411,7 @@ export function lecteurExercices(conteneur, tous, options = {}) {
   });
   conteneur.addEventListener('change', (e) => {
     if (e.target.dataset.action === 'filtre') { etat.filtre = e.target.value; nouvelleListe(filtrer()); }
+    if (e.target.dataset.action === 'serie') { etat.serie = e.target.value; nouvelleListe(filtrer()); }
   });
 
   nouvelleListe(filtrer(), options.debut ? Math.max(0, tous.findIndex((x) => (x._cle || x.id) === options.debut)) : 0);
