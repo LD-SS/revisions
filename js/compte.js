@@ -41,6 +41,14 @@ catch { db = initializeFirestore(app, {}); }   // navigation privée : pas de ca
 
 export const DOMAINES = ['student.meuse-cadets.be', 'meuse-cadets.be'];
 export const domaineOk = (email) => DOMAINES.includes(String(email || '').toLowerCase().split('@')[1] || '');
+// Exceptions accordées par l'administrateur (adresses hors école), gardées sous forme d'empreinte
+// SHA-256 pour ne pas publier l'adresse ; les règles Firestore doivent autoriser la même adresse.
+const EXCEPTIONS = ['99287c1a7d4218b14979b5011f440e0b0c379e99b9a1f25ebc0f774269876241'];
+async function adresseOk(email) {
+  if (domaineOk(email)) return true;
+  const h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(email)))].map((x) => x.toString(16).padStart(2, '0')).join('');
+  return EXCEPTIONS.includes(h);
+}
 export const estAdmin = (u = auth.currentUser) => !!u && u.email?.toLowerCase() === CONFIG.admin;
 export const utilisateur = () => auth.currentUser;
 
@@ -72,7 +80,7 @@ const lienRetour = () => ({ url: `${location.origin}${location.pathname}`, handl
 export async function inscrire({ prenom, nom, email, mdp, cgu }) {
   if (!cgu) throw new Error('Tu dois accepter les conditions d\'utilisation.');
   email = String(email || '').trim().toLowerCase();
-  if (!domaineOk(email)) throw new Error('Utilise ton adresse de l\'école (…@student.meuse-cadets.be ou …@meuse-cadets.be).');
+  if (!(await adresseOk(email))) throw new Error('Utilise ton adresse de l\'école (…@student.meuse-cadets.be ou …@meuse-cadets.be).');
   if (!prenom?.trim() || !nom?.trim()) throw new Error('Indique ton prénom et ton nom.');
   const { user } = await createUserWithEmailAndPassword(auth, email, mdp);
   stockage.ecrire('compte.email', email);
@@ -82,7 +90,7 @@ export async function inscrire({ prenom, nom, email, mdp, cgu }) {
 }
 export async function connecter(email, mdp) {
   email = String(email || '').trim().toLowerCase();
-  if (!domaineOk(email)) throw new Error('Utilise ton adresse de l\'école.');
+  if (!(await adresseOk(email))) throw new Error('Utilise ton adresse de l\'école.');
   const u = (await signInWithEmailAndPassword(auth, email, mdp)).user;
   stockage.ecrire('compte.email', email);
   return u;
