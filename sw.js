@@ -7,7 +7,7 @@
    Quand on ajoute un fichier JS / CSS : l'ajouter dans FICHIERS_APP.
    ===================================================================== */
 
-const CACHE = 'revisions-v121';
+const CACHE = 'revisions-v122';
 
 const FICHIERS_APP = [
   './',
