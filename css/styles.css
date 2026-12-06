@@ -85,7 +85,7 @@ code{background:var(--code);border-radius:4px;padding:1px 5px;font-size:.92em}
 .top-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 
 /* ===================== 4. MISE EN PAGE, PANNEAUX, BOUTONS ===================== */
-main{flex:1;width:100%;max-width:1280px;margin:0 auto;padding:16px}
+main{flex:1;width:100%;max-width:1600px;margin:0 auto;padding:16px}
 #vue:focus,#vue:focus-visible{outline:none}
 .panel{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow);min-width:0}
 .panel>h3{margin:0 0 10px;font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:650}
@@ -258,6 +258,7 @@ table.tbl{border-collapse:collapse;width:100%;font-size:14.5px}
 
 /* ===================== 10. FLASHCARDS ===================== */
 .fc-wrap{max-width:760px;margin:0 auto}
+.fc-wrap.ex-wrap{max-width:none}   /* exercices : toute la largeur de la page (schémas et questions plus lisibles) */
 .fc-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .fc-bar .grow{flex:1}
 .fc-progress{height:6px;border-radius:99px;background:var(--panel2);border:1px solid var(--border);overflow:hidden;margin-bottom:14px}
