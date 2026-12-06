@@ -24,6 +24,9 @@ import { boutonCalc } from './calc.js';
 
 const NOTES = { ok: { lib: 'Juste', val: 1 }, mid: { lib: 'Presque', val: 0.5 }, ko: { lib: 'Faux', val: 0 } };
 const LETTRES = 'abcdefghijklmnopqrstuvwxyz';
+/** Repère d'une question : `l` (repère du cours, ex. « c », « aa », « I ») sinon a), b)… */
+const lettreItem = (e, it, i) => it.l ? `<span class="ex-l">${esc(it.l)}${/^[a-z]{1,3}$|^[a-z]{1,3}-[a-z]{1,3}$/.test(it.l) ? ')' : ''}</span>`
+  : e.items.length > 1 ? `<span class="ex-l">${LETTRES[i]})</span>` : '';
 
 const lireNotes = () => stockage.lire('exos', {});
 export function noteExo(cle) { return lireNotes()[cle] || null; }
@@ -179,7 +182,7 @@ export function lecteurExercices(conteneur, tous, options = {}) {
     const note = t[cle(e)];
     const avecDev = e.items.map((it) => (it.etapes || []).length > 0);
     const avecCases = e.items.some((it) => it.val?.length);
-    const items = e.items.map((it, i) => `<li>${e.items.length > 1 ? `<span class="ex-l">${LETTRES[i]})</span>` : ''}<div>${texte(it.q)}${cases(it, i)}</div></li>`).join('');
+    const items = e.items.map((it, i) => `<li>${lettreItem(e, it, i)}<div>${texte(it.q)}${cases(it, i)}</div></li>`).join('');
     let n = 0;
     // 1. Énoncé
     const enonce = etape(++n, 'Énoncé', e.consigne ? `<div class="ex-consigne">${texte(e.consigne)}</div>` : '<p class="muted">Réponds aux questions ci-dessous.</p>');
@@ -201,7 +204,7 @@ export function lecteurExercices(conteneur, tous, options = {}) {
     let corps;
     if (etat.rep) {   // d'abord la réponse ; le développement du calcul s'ouvre à la demande
       const html = e.items.map((it, i) => {
-        const lettre = e.items.length > 1 ? `<span class="ex-l">${LETTRES[i]})</span>` : '';
+        const lettre = lettreItem(e, it, i);
         const ouvert = etat.dev.has(i);
         return `<div class="ex-sol">${lettre}<div>
           <div class="ex-step rep"><span class="ex-rep">${icone('check')} Réponse</span>${texte(it.r)}</div>
