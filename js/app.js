@@ -30,7 +30,7 @@ import { demarrerSynchro, adopterCompte } from './synchro.js';
 import { exigerAcces, ecranPerte } from './vues/acces.js';
 import { installerCalc } from './calc.js';
 
-const VERSION = '1.53.2 (exception d\'adresse pour une inscription)';
+const VERSION = '1.53.3 (exercices : figures d\'énoncé toujours visibles)';
 window.__version = VERSION;
 const vue = document.getElementById('vue');
 let nettoyer = null; // fonction fournie par la page affichée, appelée avant d'en changer

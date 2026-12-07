@@ -4,7 +4,7 @@
    On résout sur sa feuille (comme à l'examen), puis on dévoile la correction
    étape par étape et on se note : Juste / Presque / Faux.
    Exercice : { id, titre, consigne, niveau (1-3), tags?, page, doc?, complement?, serie? (type : rangée de puces),
-                indice?, simu? (circuit du simulateur), items: [{ q, r, etapes?: [..] }] }
+                indice?, simu? (circuit du simulateur), figs?: [{ img, leg }] (figures toujours visibles à l'étape Schéma), items: [{ q, r, etapes?: [..] }] }
      q / r / etapes : texte enrichi ($formule$, **gras**…), voir rendu.js.
    Les notes sont gardées dans ce navigateur (clé « exos »), pour la progression.
    Score en % : Juste = 1, Presque = ½, Faux = 0 (dernière note de chaque exercice).
@@ -194,9 +194,10 @@ export function lecteurExercices(conteneur, tous, options = {}) {
     // 1. Énoncé
     const enonce = etape(++n, 'Énoncé', e.consigne ? `<div class="ex-consigne">${texte(e.consigne)}</div>` : '<p class="muted">Réponds aux questions ci-dessous.</p>');
     // 2. Schéma (à annoter ou image)
-    const aSchema = e.schema || imageOk(e.image);
+    const aSchema = e.schema || imageOk(e.image) || (e.figs || []).some((f) => imageOk(f.img));
     const schema = aSchema ? etape(++n, e.schema ? 'Schéma à annoter' : 'Schéma', `
         ${e.schema ? '<div class="ex-circuit" data-circuit></div>' : ''}
+        ${(e.figs || []).filter((f) => imageOk(f.img)).map((f) => `<figure class="fig ex-img ex-fig-e"><img src="${f.img}" alt="${esc(f.leg || 'Figure de l\'énoncé')}">${f.leg ? `<figcaption>${esc(f.leg)}</figcaption>` : ''}</figure>`).join('')}
         ${imageOk(e.image) ? (e.schema
           ? `<details class="ex-orig"><summary>Voir le schéma du cours</summary><figure class="fig ex-img"><img src="${e.image}" alt="Schéma de l'exercice"></figure></details>`
           : `<figure class="fig ex-img"><img src="${e.image}" alt="Schéma de l'exercice"></figure>`) : ''}
