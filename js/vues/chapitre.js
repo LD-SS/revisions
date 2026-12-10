@@ -1,6 +1,6 @@
 /* =====================================================================
    VUE CHAPITRE — en-tête + onglets, toujours dans le même ordre :
-   Cours (apprendre) → Synthèse (réviser) → Exercices (s'entraîner)
+   Cours (apprendre) → Synthèse (réviser) → Formulaire (si le chapitre en a un) → Exercices (s'entraîner)
    ---------------------------------------------------------------------
    Adresse : #/m/<matière>/<chapitre>/<onglet>   (par défaut : Cours s'il existe, sinon Synthèse)
    Les exercices sur schéma (fichier « schemas » de la matière) sont rangés dans leur chapitre
@@ -19,6 +19,7 @@ import { memoriserVisite } from '../suivi.js';
 const ONGLETS = [
   { id: 'cours', libelle: 'Cours', icone: 'livre', siCours: true },   // seulement si le chapitre a un cours interactif
   { id: 'synthese', libelle: 'Synthèse', icone: 'synthese' },
+  { id: 'formulaire', libelle: 'Formulaire', icone: 'calculatrice', siFormulaire: true },   // formulaire : { intro?, sections } (même format que la synthèse)
   { id: 'exercices', libelle: 'Exercices', icone: 'exercices' },
 ];
 
@@ -44,13 +45,13 @@ export async function vueChapitre(el, mid, cid, onglet = '', extra = '') {
   const info = infoChapitre(mid, cid);
   if (!m || !info) throw new Error(`Chapitre introuvable : « ${mid}/${cid} ».`);
   const ch = await chargerChapitre(mid, cid);
-  const onglets = ONGLETS.filter((o) => !o.siCours || ch.cours?.lecons?.length);
+  const onglets = ONGLETS.filter((o) => (!o.siCours || ch.cours?.lecons?.length) && (!o.siFormulaire || ch.formulaire?.sections?.length));
   if (!onglets.some((o) => o.id === onglet)) onglet = onglets[0].id;
   const sch = await schemasDu(m, cid);
 
   const base = `#/m/${esc(m.id)}/${esc(info.id)}`;
   const num = m.chapitres.indexOf(info) + 1;
-  const compte = { cours: ch.cours?.lecons?.length || 0, synthese: ch.synthese.sections.length, exercices: ch.exercices.length + sch.exos.length };
+  const compte = { cours: ch.cours?.lecons?.length || 0, synthese: ch.synthese.sections.length, formulaire: ch.formulaire?.sections?.length || 0, exercices: ch.exercices.length + sch.exos.length };
   memoriserVisite(`${base}/${onglet}`, ch.titre || info.titre, `${m.court || m.nom} · ${onglets.find((o) => o.id === onglet).libelle}`);
   const { precedent, suivant } = voisins(mid, cid);
 
@@ -96,6 +97,9 @@ function afficherOnglet(zone, onglet, ch, adresse, extra, sch) {
       zone.innerHTML = `${methode}<div></div>`;
       return lecteurExercices(zone.lastElementChild, [...ch.exercices, ...sch.exos], { docs: sourcesDe(ch), prefixe, debut });
     }
+    case 'formulaire':
+      zone.innerHTML = rendreSynthese({ ...ch, synthese: { intro: ch.formulaire.intro || '', sections: ch.formulaire.sections } }, adresse);
+      return activerSynthese(zone);
     default:
       zone.innerHTML = rendreSynthese(ch, adresse);
       return activerSynthese(zone);
