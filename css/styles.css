@@ -847,8 +847,8 @@ label.cgu-ok input{margin-top:3px}
 .exam-h{font-size:1.15rem;margin:0 0 4px}
 .exam-eval{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px}
 .ex-img{margin:10px 0;text-align:center}
-.ex-img img{max-width:min(100%,560px);max-height:420px;height:auto;background:#fff;border-radius:8px;padding:6px}
-.ex-img.ex-fig-e img{max-width:min(100%,440px)}
+.ex-img img{max-width:min(100%,680px);max-height:600px;height:auto;background:#fff;border-radius:8px;padding:6px}
+.ex-img.ex-fig-e img{max-width:min(100%,600px)}
 
 /* Simplification (v1.3) */
 .pastille{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;margin-left:5px;border-radius:999px;background:var(--bad);color:#fff;font-size:11px;font-weight:700;line-height:1}
