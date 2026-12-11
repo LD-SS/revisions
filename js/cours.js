@@ -4,8 +4,9 @@
    cours: { intro?, lecons: [ { id, titre, but?, blocs: [ bloc, … ] } ] }
    Blocs : ceux de la synthèse (texte, definition, point-cle, piege, exemple,
    formule, liste, tableau, figure) + trois blocs interactifs :
-     qcm    → { id, q, choix: [..], bonne: n, explication? }
-     nombre → { id, q, reponse, unite?, tol? (relative, défaut 0,02), tolAbs? (écart permis, ex. 0,0051 « au centième »), indice?, explication? }
+     qcm    → { id, q, choix: [..], bonne: n, explication?, etapes? }
+     nombre → { id, q, reponse, unite?, tol? (relative, défaut 0,02), tolAbs? (écart permis, ex. 0,0051 « au centième »), indice?, explication?, etapes? }
+              etapes : développement pas à pas, montré par « Voir la solution » (sans valider la question) et après une bonne réponse.
      schema → { id, q, schema, solution, donnees? }  schéma à annoter (flèches de courant et vecteurs
               tension + valeurs), même format que les exercices sur schéma (voir circuit.js) ;
               réussi quand « Vérifier » donne 100 %
@@ -161,6 +162,7 @@ export function lecteurCours(zone, cours, { docs = [], prefixe = '' } = {}) {
       return `<div class="crs-q${ok ? ' ok' : ''}" data-q="${esc(b.id)}" data-type="qcm">
         <div class="crs-qt">${icone('exercices')} ${enLigne(b.q)}</div>
         <div class="crs-choix">${(b.choix || []).map((c, i) => `<button type="button" class="btn crs-c${ok && i === b.bonne ? ' bon' : ''}" data-i="${i}">${enLigne(c)}</button>`).join('')}</div>
+        <button class="btn crs-solb" type="button">${icone('ampoule')} Voir la solution</button>
         <div class="crs-fb" ${ok ? '' : 'hidden'}>${ok ? retour(true, b) : ''}</div></div>`;
     }
     if (b.type === 'nombre') {
@@ -168,7 +170,7 @@ export function lecteurCours(zone, cours, { docs = [], prefixe = '' } = {}) {
         <div class="crs-qt">${icone('calculatrice')} ${enLigne(b.q)}</div>
         <form class="crs-n"><input type="text" inputmode="decimal" autocomplete="off" placeholder="ta réponse" aria-label="Réponse"${ok ? ` value="${esc(joliNb(b.reponse))}"` : ''}>
           ${b.unite ? `<span class="crs-u">${esc(b.unite)}</span>` : ''}<button class="btn primary" type="submit">Vérifier</button>${boutonCalc('crs-calc')}
-          ${b.indice ? '<button class="btn crs-ind" type="button">Indice</button>' : ''}</form>
+          ${b.indice ? '<button class="btn crs-ind" type="button">Indice</button>' : ''}<button class="btn crs-solb" type="button">Voir la solution</button></form>
         <div class="crs-fb" ${ok ? '' : 'hidden'}>${ok ? retour(true, b) : ''}</div></div>`;
     }
     if (b.type === 'schema') {
@@ -194,8 +196,17 @@ export function lecteurCours(zone, cours, { docs = [], prefixe = '' } = {}) {
     </div>`;
   }
 
+  function developpement(b) {
+    const et = Array.isArray(b.etapes) && b.etapes.length ? `<ol class="crs-etapes">${b.etapes.map((x) => `<li>${enLigne(x)}</li>`).join('')}</ol>` : '';
+    const ex = b.explication ? `<div>${enLigne(b.explication)}</div>` : '';
+    return et || ex ? `<div class="crs-exp">${et ? `<b>Développement</b>${et}` : ex}</div>` : '';
+  }
+  function solution(b) {
+    const rep = b.type === 'qcm' ? enLigne((b.choix || [])[b.bonne] ?? '') : `${esc(joliNb(b.reponse))}${b.unite ? ` ${esc(b.unite)}` : ''}`;
+    return `<div class="crs-ret ind">${icone('ampoule')} <b>Solution :</b> ${rep}</div>${developpement(b) || '<div class="crs-exp muted">Pas encore de développement pour cette question.</div>'}`;
+  }
   function retour(bon, b, extra = '') {
-    return `<div class="crs-ret ${bon ? 'ok' : 'ko'}">${icone(bon ? 'check' : 'croix')} <b>${bon ? 'Juste !' : 'Pas encore.'}</b> ${extra}</div>${bon && b.explication ? `<div class="crs-exp">${enLigne(b.explication)}</div>` : ''}`;
+    return `<div class="crs-ret ${bon ? 'ok' : 'ko'}">${icone(bon ? 'check' : 'croix')} <b>${bon ? 'Juste !' : 'Pas encore.'}</b> ${extra}</div>${bon ? developpement(b) : ''}`;
   }
 
   function afficher() {
@@ -237,6 +248,7 @@ export function lecteurCours(zone, cours, { docs = [], prefixe = '' } = {}) {
     for (const el of $$('.crs-q, .crs-labo', zone)) {
       const b = (l.blocs || []).find((x) => x.id === el.dataset.q); if (!b) continue;
       const cle = `${cleL(l)}/${b.id}`; const fb = el.querySelector('.crs-fb');
+      el.querySelector('.crs-solb')?.addEventListener('click', () => { fb.hidden = false; fb.innerHTML = solution(b); });   // montre la solution sans valider la question
       if (b.type === 'qcm') {
         el.querySelectorAll('.crs-c').forEach((bt) => bt.addEventListener('click', () => {
           const i = +bt.dataset.i; const bon = i === b.bonne;
