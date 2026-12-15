@@ -1462,3 +1462,30 @@ body.sim-large .sim-barre select{max-width:210px}
 .nc-l.mc svg{color:var(--mt)}
 .nc-l.mc:hover,.nc-l.mc.active{background:var(--mw);color:var(--mt)}
 .nc-bientot{color:var(--muted);font-weight:500;opacity:.75;cursor:default}
+
+/* =====================================================================
+   v1.58.0 — examens de compréhension : questions à choix, liste par chapitre
+   ===================================================================== */
+.ex-qcm{display:flex;flex-direction:column;gap:6px;margin:8px 0 4px;max-width:720px}
+.ex-qcm-c{display:flex;align-items:flex-start;gap:10px;text-align:left;font:inherit;font-size:15px;padding:9px 12px;border-radius:10px;border:2px solid var(--border);background:var(--panel);color:var(--text);cursor:pointer}
+.ex-qcm-c:hover:not(:disabled){border-color:var(--mt,var(--accent))}
+.ex-qcm-c:disabled{cursor:default}
+.ex-qcm-l{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--panel2);font-weight:700;font-size:13px}
+.ex-qcm-c.bon{border-color:var(--ok);background:var(--ok-weak)}
+.ex-qcm-c.bon .ex-qcm-l{background:var(--ok);color:#fff}
+.ex-qcm-c.faux{border-color:var(--bad);background:var(--bad-weak)}
+.ex-qcm-c.faux .ex-qcm-l{background:var(--bad);color:#fff}
+.ex-qcm-c.autre{opacity:.6}
+.ex-qcm-exp{border-left:4px solid;padding:8px 12px;border-radius:0 8px 8px 0;background:var(--panel2);font-size:15px}
+.ex-qcm-exp.ok{border-color:var(--ok)}.ex-qcm-exp.ok>b{color:var(--ok)}
+.ex-qcm-exp.ko{border-color:var(--bad)}.ex-qcm-exp.ko>b{color:var(--bad)}
+.ex-qcm-exp>b{display:inline-flex;align-items:center;gap:5px}
+.ex-qcm-exp svg{width:16px;height:16px}
+.ex-qcm-bon{margin-top:6px;padding-top:6px;border-top:1px dashed var(--border)}
+.exam-chaps{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.exam-chap{display:flex;align-items:center;gap:12px}
+.exam-chap>div{flex:1;min-width:0}
+.ie-choix{list-style:none;padding:0;margin:4px 0 6px 6px}
+.ie-choix li{margin:2px 0}
+.exam-chaps .exam-eval{margin-top:0}
+.ex-items.seul{gap:16px}
