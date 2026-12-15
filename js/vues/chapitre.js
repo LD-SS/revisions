@@ -80,7 +80,32 @@ export async function vueChapitre(el, mid, cid, onglet = '', extra = '') {
     </div>`;
 
   const zone = el.querySelector('#onglet');
+  if (onglet === 'cours' || onglet === 'exercices') ongletFormules(el.querySelector('.mc'), ch);
   return afficherOnglet(zone, onglet, ch, `${base}/${onglet}`, extra, sch);
+}
+
+/** Onglet « Formules » (sur le bord droit) dans le cours et les exercices : le formulaire du chapitre,
+ *  ou à défaut les formules et tableaux de la synthèse, rangés par partie. */
+function ongletFormules(racine, ch) {
+  const nettoie = (b) => ({ ...b, pages: null, doc: null });
+  const sections = ch.formulaire?.sections?.length
+    ? ch.formulaire.sections.map((s) => ({ titre: s.titre, blocs: s.blocs || [] }))
+    : (ch.synthese?.sections || []).map((s) => ({ titre: s.titre, blocs: (s.blocs || []).filter((b) => b.type === 'formule' || (b.type === 'tableau' && /formule|←|→|=/i.test(JSON.stringify(b.lignes || '')))) }))
+      .filter((s) => s.blocs.length);
+  if (!sections.length) return;
+  const volet = document.createElement('div');
+  volet.className = 'fo-zone';
+  volet.innerHTML = `<button class="fo-onglet" type="button" aria-expanded="false" title="Les formules du chapitre">${icone('calculatrice')}<span>Formules</span></button>
+    <aside class="fo-volet" hidden aria-label="Formules du chapitre">
+      <div class="fo-tete"><b>${icone('calculatrice')} Formules · ${esc(ch.titre || '')}</b><button class="btn icon fo-fermer" type="button" title="Fermer">${icone('croix')}</button></div>
+      <div class="fo-corps">${sections.map((s) => `<h4>${esc(s.titre)}</h4>${s.blocs.map((b) => rendreBloc(nettoie(b))).join('')}`).join('')}</div>
+    </aside>`;
+  racine.appendChild(volet);
+  const v = volet.querySelector('.fo-volet'); const bt = volet.querySelector('.fo-onglet');
+  const basculer = (ouvert) => { v.hidden = !ouvert; bt.setAttribute('aria-expanded', String(ouvert)); volet.classList.toggle('ouvert', ouvert); };
+  bt.addEventListener('click', () => basculer(v.hidden));
+  volet.querySelector('.fo-fermer').addEventListener('click', () => basculer(false));
+  document.addEventListener('keydown', function esc_(e) { if (!volet.isConnected) { document.removeEventListener('keydown', esc_); return; } if (e.key === 'Escape') basculer(false); });
 }
 
 /** Affiche le contenu de l'onglet ; renvoie une fonction de nettoyage. */
