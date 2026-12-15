@@ -8,7 +8,7 @@
    Pour ajouter un onglet : une entrée dans ONGLETS + son affichage dans afficherOnglet().
    ===================================================================== */
 
-import { esc } from '../utils.js';
+import { esc, stockage } from '../utils.js';
 import { icone } from '../icones.js';
 import { styleMatiere } from '../matieres.js';
 import { matiere, infoChapitre, chargerChapitre, chargerSchemas, voisins } from '../store.js';
@@ -97,15 +97,32 @@ function ongletFormules(racine, ch) {
   volet.className = 'fo-zone';
   volet.innerHTML = `<button class="fo-onglet" type="button" aria-expanded="false" title="Les formules du chapitre">${icone('calculatrice')}<span>Formules</span></button>
     <aside class="fo-volet" hidden aria-label="Formules du chapitre">
+      <div class="fo-poignee" title="Glisse pour élargir ou rétrécir" aria-hidden="true"></div>
       <div class="fo-tete"><b>${icone('calculatrice')} Formules · ${esc(ch.titre || '')}</b><button class="btn icon fo-fermer" type="button" title="Fermer">${icone('croix')}</button></div>
       <div class="fo-corps">${sections.map((s) => `<h4>${esc(s.titre)}</h4>${s.blocs.map((b) => rendreBloc(nettoie(b))).join('')}`).join('')}</div>
     </aside>`;
   racine.appendChild(volet);
+  // Le volet ne cache pas l'exercice : sur ordinateur la page se pousse à gauche (largeur réglable avec la poignée),
+  // sur téléphone il s'ouvre en bas et l'exercice reste au-dessus. L'état ouvert/fermé est retenu.
   const v = volet.querySelector('.fo-volet'); const bt = volet.querySelector('.fo-onglet');
-  const basculer = (ouvert) => { v.hidden = !ouvert; bt.setAttribute('aria-expanded', String(ouvert)); volet.classList.toggle('ouvert', ouvert); };
+  const largeur = (px) => document.body.style.setProperty('--fo-w', `${Math.round(Math.max(300, Math.min(window.innerWidth * 0.6, px)))}px`);
+  largeur(stockage.lire('formules.largeur', 440));
+  const basculer = (ouvert) => {
+    v.hidden = !ouvert; bt.setAttribute('aria-expanded', String(ouvert)); volet.classList.toggle('ouvert', ouvert);
+    document.body.classList.toggle('fo-ouvert', ouvert); stockage.ecrire('formules.ouvert', ouvert);
+    const tb = document.querySelector('.topbar'); v.style.setProperty('--fo-haut', `${tb ? Math.max(0, tb.getBoundingClientRect().bottom) : 0}px`);
+  };
   bt.addEventListener('click', () => basculer(v.hidden));
   volet.querySelector('.fo-fermer').addEventListener('click', () => basculer(false));
+  volet.querySelector('.fo-poignee').addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    const bouge = (ev) => largeur(window.innerWidth - ev.clientX);
+    const fin = () => { window.removeEventListener('pointermove', bouge); window.removeEventListener('pointerup', fin);
+      stockage.ecrire('formules.largeur', parseInt(getComputedStyle(document.body).getPropertyValue('--fo-w'), 10) || 440); };
+    window.addEventListener('pointermove', bouge); window.addEventListener('pointerup', fin);
+  });
   document.addEventListener('keydown', function esc_(e) { if (!volet.isConnected) { document.removeEventListener('keydown', esc_); return; } if (e.key === 'Escape') basculer(false); });
+  if (stockage.lire('formules.ouvert', false)) basculer(true);
 }
 
 /** Affiche le contenu de l'onglet ; renvoie une fonction de nettoyage. */
