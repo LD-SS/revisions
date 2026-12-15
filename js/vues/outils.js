@@ -11,6 +11,7 @@ import { styleMatiere } from '../matieres.js';
 import { matieres, matiere, chargerChapitre, chargerSchemas } from '../store.js';
 import { chapitreDe } from './chapitre.js';
 import { enLigne } from '../rendu.js';
+import { derniereVisite } from '../suivi.js';
 
 export function vuePlus(el) {
   const dessin = matiere('dessin'); const elec = matieres().find((m) => m.schemas);
@@ -27,13 +28,21 @@ export function vuePlus(el) {
     <div class="plus-liste">
       ${elec ? lien('#/simu', 'ampoule', 'Simulateur de circuits', 'Dessiner un circuit et le voir fonctionner', elec) : ''}
       ${dessin ? lien('#/dessin', 'crayon', 'Atelier de dessin', 'Dessiner les vues et les coupes dans l\'appli', dessin) : ''}
-      ${matieres().map((m) => lien(`#/m/${esc(m.id)}/generateur`, 'liste', `Générateur de synthèse · ${esc(m.court || m.nom)}`, 'Coche les formules, imprime ta fiche', m)).join('')}
+      ${(() => {   // un seul générateur : on choisit le cours dans la liste
+        const ms = matieres().filter((m) => m.chapitres.length); if (!ms.length) return '';
+        const der = derniereVisite()?.h?.match(/^#\/m\/([^/]+)/)?.[1];
+        const sel = ms.some((m) => m.id === der) ? der : ms[0].id;
+        return `<div class="panel plus-l gen-l"><span class="m-ic">${icone('liste')}</span><span><b>Générateur de synthèse</b><span class="muted">Coche les formules, imprime ta fiche</span>
+          <span class="gen-choix"><select class="field" data-gen aria-label="Cours">${ms.map((m) => `<option value="${esc(m.id)}" ${m.id === sel ? 'selected' : ''}>${esc(m.court || m.nom)}</option>`).join('')}</select>
+          <button class="btn primary" data-action="gen">Ouvrir</button></span></span></div>`;
+      })()}
     </div>
     <h2 class="plus-h">Compte</h2>
     <div class="plus-liste">
       ${window.__admin ? lien('#/membres', 'cadenas', `Membres${window.__nbDemandes ? ` <span class="pastille" title="Demandes en attente">${window.__nbDemandes}</span>` : ''}`, window.__nbDemandes ? `<b>À traiter :</b> ${(window.__detailDemandes || []).map(esc).join(' · ')}` : 'Inscriptions, appareils, accès (administrateur)') : ''}
       ${lien('#/parametres', 'reglages', 'Paramètres', 'Mon compte, thème, PDF de cours, mise à jour')}
     </div>`;
+  el.querySelector('[data-action="gen"]')?.addEventListener('click', () => { location.hash = `#/m/${el.querySelector('[data-gen]').value}/generateur`; });
 }
 
 /* ---------- Recherche ---------- */

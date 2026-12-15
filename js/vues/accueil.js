@@ -49,7 +49,7 @@ export function vueAccueil(el) {
       ${plusTard.length ? `<p class="muted rv-plus">${pluriel(plusTard.length, 'exercice')} reviendr${plusTard.length > 1 ? 'ont' : 'a'} plus tard (prochain : ${esc(prochain)}).</p>` : ''}
     </section>`;
 
-  const tuiles = liste.map((m) => {
+  const tuiles = liste.filter((m) => m.chapitres.length).map((m) => {
     const t = totaux(m);
     const nbEx = t.exercices + (m.schemas?.nb || 0);
     const b = bilan(m.id);
@@ -66,6 +66,11 @@ export function vueAccueil(el) {
       </a>`;
   }).join('');
 
+  // cours sans chapitre : petite carte grisée « Bientôt »
+  const bientot = liste.filter((m) => !m.chapitres.length).map((m) => `
+      <div class="panel tile-bientot" title="${esc(m.nom)}"><span class="m-ic">${icone(m.icone)}</span>
+        <span><b>${esc(m.court || m.nom)}</b><span class="muted">Bientôt</span></span></div>`).join('');
+
   el.innerHTML = `
     <section class="hero">
       <h1>Mes révisions</h1>
@@ -76,12 +81,14 @@ export function vueAccueil(el) {
       <span><span class="muted">Reprendre où tu t'es arrêté</span><b>${esc(der.t)}</b>${der.s ? `<span class="muted">${esc(der.s)}</span>` : ''}</span></a>` : ''}
     ${blocRefaire}
     ${liste.length
-      ? `<div class="tiles big">${tuiles}</div>`
+      ? `<div class="tiles big">${tuiles}</div>${bientot ? `<div class="bientot-liste">${bientot}</div>` : ''}`
       : `<div class="panel empty"><div class="m-ic">${icone('livre')}</div><h3>Aucune matière</h3>
          <p class="muted">Le fichier content/index.json ne contient encore aucune matière.</p></div>`}
     <a class="panel continuer exam-lien" href="#/examen"><span class="m-ic">${icone('examen')}</span>
       <span><b>Examen blanc</b><span class="muted">Exercices au hasard, chronométrés</span></span></a>
-    <div class="two-cols">
+    <details class="aide-accueil">
+      <summary class="btn"><b>?</b> Comment réviser avec l'appli</summary>
+      <div class="two-cols">
       <div class="panel">
         <h3>Comment réviser avec l'appli</h3>
         <ul>
@@ -99,5 +106,6 @@ export function vueAccueil(el) {
           ${dateContenu() ? `<li class="muted">Contenu mis à jour le ${esc(formatDate(dateContenu()))}.</li>` : ''}
         </ul>
       </div>
-    </div>`;
+      </div>
+    </details>`;
 }

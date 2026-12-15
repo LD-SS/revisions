@@ -21,7 +21,9 @@ export function vueMatiere(el, mid) {
         ${(() => {
           const b = bilanChapitre(m, c); const n = c.nb || {}; const nbEx = (n.exercices || 0) + (n.schemas || 0);
           const pct = nbEx ? Math.round(100 * Math.min(b.reussis, nbEx) / nbEx) : 0;
-          return `<p class="chap-meta-t muted">${pluriel(n.sections || 0, 'section')}${nbEx ? ` · ${pluriel(nbEx, 'exercice')}` : ''}${c.exemple ? ' · <span class="badge warn">Exemple</span>' : ''}</p>
+          // ce que contient le chapitre : ✔ = présent, ✗ = pas encore (nb.cours et nb.formulaire viennent de l'index)
+          const puce = (ok, lib) => `<span class="ch-puce ${ok ? 'oui' : 'non'}">${ok ? '✔' : '✗'} ${lib}</span>`;
+          return `<p class="ch-puces">${'cours' in n ? puce(n.cours, n.cours ? pluriel(n.cours, 'leçon') : 'Cours') : ''}${puce(n.sections, 'Synthèse')}${'formulaire' in n ? puce(n.formulaire, 'Formulaire') : ''}${puce(nbEx, nbEx ? pluriel(nbEx, 'exercice') : 'Exercices')}${c.exemple ? '<span class="badge warn">Exemple</span>' : ''}</p>
             ${nbEx ? `<div class="prog"><div style="width:${pct}%"></div></div>` : ''}
             ${b.faits ? `<p class="prog-t">${nbEx ? `${Math.min(b.reussis, nbEx)} / ${nbEx} réussis` : ''}${b.aRefaire ? ` · <b>${b.aRefaire} à refaire</b>` : ''}</p>` : ''}`;
         })()}

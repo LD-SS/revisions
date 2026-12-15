@@ -106,10 +106,13 @@ export function vueExamen(el, params = []) {
       <div class="mc" ${m ? styleMatiere(m) : ''}>
         <div class="page-head"><span class="m-ic">${icone('examen')}</span>
           <div><h1>Examen blanc</h1><p class="muted">Des exercices tirés au hasard, en temps limité. Tape tes résultats dans les cases : la note de chaque exercice est proposée d'après tes cases.</p></div></div>
-        <div class="exam-evals" data-evals></div>
-        <h2 class="exam-h" data-hasard-titre hidden>Exercices au hasard</h2>
+        <div class="exam-onglets" role="tablist" aria-label="Cours">
+          <button class="exam-on ${tout ? 'actif' : ''}" data-action="mat" data-mid="tout" role="tab">Tous les cours</button>
+          ${mats.map((x) => `<button class="exam-on mc ${x.id === pref.mid ? 'actif' : ''}" ${styleMatiere(x)} data-action="mat" data-mid="${esc(x.id)}" role="tab">${icone(x.icone)}<span>${esc(x.court || x.nom)}${x.evaluations?.nb ? ` <small>(${x.evaluations.nb})</small>` : ''}</span></button>`).join('')}
+        </div>
+        <div class="exam-evals" data-evals>${m && !m.evaluations?.nb ? `<h2 class="exam-h">Évaluations types</h2><p class="muted">Pas encore d'évaluation type pour ce cours.</p>` : ''}</div>
+        <h2 class="exam-h" data-hasard-titre ${m ? '' : 'hidden'}>Exercices au hasard</h2>
         <div class="panel exam-form">
-          <label>Matière <select class="field" data-k="mid"><option value="tout" ${tout ? 'selected' : ''}>Toutes les matières</option>${mats.map((x) => `<option value="${esc(x.id)}" ${x.id === pref.mid ? 'selected' : ''}>${esc(x.nom)}</option>`).join('')}</select></label>
           ${m ? `<label>Chapitre <select class="field" data-k="cid"><option value="">Tous les chapitres</option>
             ${m.chapitres.filter((c) => c.nb?.exercices || c.nb?.schemas).map((c) => `<option value="${esc(c.id)}" ${c.id === pref.cid ? 'selected' : ''}>${m.chapitres.indexOf(c) + 1}. ${esc(c.titre)}</option>`).join('')}</select></label>` : ''}
           <label>Nombre d'exercices <select class="field" data-k="n">${[5, 10, 15, 20].map((v) => `<option ${+pref.n === v ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
@@ -121,7 +124,7 @@ export function vueExamen(el, params = []) {
     chargerEvaluations(pref.mid).then((evs) => {
       const z = el.querySelector('[data-evals]'); if (!z || !evs.length) return;
       el.querySelector('[data-hasard-titre]').hidden = false;
-      z.innerHTML = `<h2 class="exam-h">Évaluations types</h2><p class="muted">Une évaluation complète, dans l'ordre, en temps limité, avec le corrigé détaillé de chaque question.</p>
+      z.innerHTML = `<h2 class="exam-h">Évaluations types · ${esc(matiere(pref.mid).court || matiere(pref.mid).nom)}</h2><p class="muted">Une évaluation complète, dans l'ordre, en temps limité, avec le corrigé détaillé de chaque question.</p>
         ${evs.map((ev) => `<div class="panel exam-eval"><div><b>${esc(ev.titre)}</b><br><span class="muted">${esc(ev.desc || '')} · ${ev.duree || 100} min</span></div>
           <span class="exam-eval-b"><button class="btn" data-action="impr" data-eval="${esc(ev.id)}" title="Imprimer l'énoncé pour le faire sur papier">${icone('telecharger')} Imprimer</button>
           <button class="btn" data-action="imprc" data-eval="${esc(ev.id)}" title="Imprimer le corrigé détaillé">Corrigé</button>
@@ -138,6 +141,7 @@ export function vueExamen(el, params = []) {
   });
   el.addEventListener('click', async (e) => {
     const b = e.target.closest('[data-action]'); if (!b) return;
+    if (b.dataset.action === 'mat') { pref.mid = b.dataset.mid; pref.cid = ''; stockage.ecrire('examen.choix', pref); formulaire(); return; }
     if (b.dataset.action === 'go') {
       b.disabled = true; b.textContent = 'Préparation…';
       const tous = await reserve(pref.mid, pref.cid);
