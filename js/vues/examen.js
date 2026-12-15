@@ -30,8 +30,9 @@ export function imprimerEvaluation(ev, corrige) {
       ${x.consigne ? `<div class="ie-consigne">${texte(x.consigne)}</div>` : ''}
       ${imgOk(corrige && x.imageCorr ? x.imageCorr : x.image) ? `<figure class="ie-fig"><img src="${corrige && x.imageCorr ? x.imageCorr : x.image}" alt=""></figure>` : ''}</div>
       <ol class="ie-q">${x.items.map((it, k) => `<li><span class="ie-l">${it.l ? esc(it.l) : x.items.length > 1 ? LETTRES[k] + ')' : ''}</span><div>${texte(it.q)}
+        ${it.choix?.length ? `<ol class="ie-choix">${it.choix.map((c, j) => `<li>${'ABCDEFGH'[j]}. ${texte(c)}</li>`).join('')}</ol>` : ''}
         ${corrige ? `<div class="ie-rep"><b>Réponse :</b> ${texte(it.r)}</div>${(it.etapes || []).length ? `<ol class="ie-et">${it.etapes.map((e) => `<li>${texte(e)}</li>`).join('')}</ol>` : ''}`
-          : `<div class="ie-zone" style="height:${zone(it)}cm"></div>`}</div></li>`).join('')}</ol></section>`).join('')}`;
+          : it.choix?.length ? '' : `<div class="ie-zone" style="height:${zone(it)}cm"></div>`}</div></li>`).join('')}</ol></section>`).join('')}`;
   document.getElementById('impr-eval')?.remove();
   document.body.appendChild(feuille); document.body.classList.add('impr-eval-on');
   const fin = () => { feuille.remove(); document.body.classList.remove('impr-eval-on'); window.removeEventListener('afterprint', fin); };
@@ -77,9 +78,9 @@ async function reserveMatiere(mid, cid) {
 }
 
 /** #/examen/eval/<matière>/<évaluation>/<exercice> : un exercice d'évaluation seul (lien « À revoir »). */
-async function exerciceEvaluation(el, mid, evId, exId) {
+async function exerciceEvaluation(el, mid, evId, exId, type = 'eval') {
   const m = matiere(mid);
-  const ev = m ? (await chargerEvaluations(mid).catch(() => [])).find((x) => x.id === evId) : null;
+  const ev = m ? (await chargerEvaluations(mid, type === 'exam' ? 'examens' : 'evaluations').catch(() => [])).find((x) => x.id === evId) : null;
   const ex = ev?.exercices.find((x) => x.id === exId);
   const tete = `<div class="crumb"><a href="#/">Accueil</a><span class="crumb-sep">›</span><a href="#/examen">Examen blanc</a><span class="crumb-sep">›</span><span>${esc(ev?.titre || 'Évaluation type')}</span></div>`;
   if (!ex) {
@@ -89,12 +90,12 @@ async function exerciceEvaluation(el, mid, evId, exId) {
     return null;
   }
   el.innerHTML = `<div class="mc" ${styleMatiere(m)}>${tete}<div id="exam-lecteur"></div></div>`;
-  lecteurExercices(el.querySelector('#exam-lecteur'), [{ ...ex, _cle: `${mid}/eval/${ev.id}/${ex.id}`, _ou: ev.titre }]);
+  lecteurExercices(el.querySelector('#exam-lecteur'), [{ ...ex, _cle: `${mid}/${type}/${ev.id}/${ex.id}`, _ou: ev.titre }]);
   return null;
 }
 
 export function vueExamen(el, params = []) {
-  if (params[0] === 'eval' && params.length >= 4) return exerciceEvaluation(el, params[1], params[2], params[3]);
+  if ((params[0] === 'eval' || params[0] === 'exam') && params.length >= 4) return exerciceEvaluation(el, params[1], params[2], params[3], params[0]);
   const pref = stockage.lire('examen.choix', { mid: 'tout', cid: '', n: 10, min: 30 });
   const mats = matieres().filter((m) => m.chapitres.some((c) => c.nb?.exercices) || m.schemas);
   if (pref.mid !== 'tout' && !mats.some((m) => m.id === pref.mid)) pref.mid = 'tout';
@@ -108,9 +109,12 @@ export function vueExamen(el, params = []) {
           <div><h1>Examen blanc</h1><p class="muted">Des exercices tirés au hasard, en temps limité. Tape tes résultats dans les cases : la note de chaque exercice est proposée d'après tes cases.</p></div></div>
         <div class="exam-onglets" role="tablist" aria-label="Cours">
           <button class="exam-on ${tout ? 'actif' : ''}" data-action="mat" data-mid="tout" role="tab">Tous les cours</button>
-          ${mats.map((x) => `<button class="exam-on mc ${x.id === pref.mid ? 'actif' : ''}" ${styleMatiere(x)} data-action="mat" data-mid="${esc(x.id)}" role="tab">${icone(x.icone)}<span>${esc(x.court || x.nom)}${x.evaluations?.nb ? ` <small>(${x.evaluations.nb})</small>` : ''}</span></button>`).join('')}
+          ${mats.map((x) => `<button class="exam-on mc ${x.id === pref.mid ? 'actif' : ''}" ${styleMatiere(x)} data-action="mat" data-mid="${esc(x.id)}" role="tab">${icone(x.icone)}<span>${esc(x.court || x.nom)}${(x.evaluations?.nb || 0) + (x.examens?.nb || 0) ? ` <small>(${(x.evaluations?.nb || 0) + (x.examens?.nb || 0)})</small>` : ''}</span></button>`).join('')}
         </div>
-        <div class="exam-evals" data-evals>${m && !m.evaluations?.nb ? `<h2 class="exam-h">Évaluations types</h2><p class="muted">Pas encore d'évaluation type pour ce cours.</p>` : ''}</div>
+        ${m ? `<h2 class="exam-h">Examens de compréhension</h2>
+        <p class="muted">Un examen par chapitre : des problèmes en plusieurs étapes et des questions de raisonnement, pour vérifier que tu as compris la logique (pas seulement les formules).</p>
+        <div class="exam-chaps" data-examens>${m.examens?.nb ? '<p class="muted">Chargement…</p>' : '<p class="muted">Pas encore d\'examen pour ce cours.</p>'}</div>` : ''}
+        <div class="exam-evals" data-evals>${m && !m.evaluations?.nb ? `<h2 class="exam-h">Évaluations types du prof</h2><p class="muted">Pas encore d'évaluation type pour ce cours.</p>` : ''}</div>
         <h2 class="exam-h" data-hasard-titre ${m ? '' : 'hidden'}>Exercices au hasard</h2>
         <div class="panel exam-form">
           ${m ? `<label>Chapitre <select class="field" data-k="cid"><option value="">Tous les chapitres</option>
@@ -121,10 +125,19 @@ export function vueExamen(el, params = []) {
         </div>
       </div>`;
     if (tout) return;
+    chargerEvaluations(pref.mid, 'examens').then((exs) => {
+      const z = el.querySelector('[data-examens]'); if (!z || !exs.length) return;
+      const nq = (ev) => ev.exercices.reduce((a, x) => a + x.items.length, 0);
+      z.innerHTML = exs.map((ev) => { const c = m.chapitres.find((x) => x.id === ev.chap); const num = c ? m.chapitres.indexOf(c) + 1 : '';
+        return `<div class="panel exam-eval exam-chap"><span class="chap-num">${num}</span><div><b>${esc(c?.titre || ev.titre)}</b><br><span class="muted">${pluriel(ev.exercices.length, 'exercice')} · ${pluriel(nq(ev), 'question')} · ${ev.duree || 30} min</span></div>
+          <span class="exam-eval-b"><button class="btn" data-action="impr" data-champ="examens" data-eval="${esc(ev.id)}" title="Imprimer l'énoncé pour le faire sur papier">${icone('telecharger')} Imprimer</button>
+          <button class="btn" data-action="imprc" data-champ="examens" data-eval="${esc(ev.id)}" title="Imprimer le corrigé détaillé">Corrigé</button>
+          <button class="btn primary" data-action="eval" data-champ="examens" data-eval="${esc(ev.id)}">${icone('chrono')} Commencer</button></span></div>`; }).join('');
+    }).catch(() => {});
     chargerEvaluations(pref.mid).then((evs) => {
       const z = el.querySelector('[data-evals]'); if (!z || !evs.length) return;
       el.querySelector('[data-hasard-titre]').hidden = false;
-      z.innerHTML = `<h2 class="exam-h">Évaluations types · ${esc(matiere(pref.mid).court || matiere(pref.mid).nom)}</h2><p class="muted">Une évaluation complète, dans l'ordre, en temps limité, avec le corrigé détaillé de chaque question.</p>
+      z.innerHTML = `<h2 class="exam-h">Évaluations types du prof</h2><p class="muted">Une évaluation complète, dans l'ordre, en temps limité, avec le corrigé détaillé de chaque question.</p>
         ${evs.map((ev) => `<div class="panel exam-eval"><div><b>${esc(ev.titre)}</b><br><span class="muted">${esc(ev.desc || '')} · ${ev.duree || 100} min</span></div>
           <span class="exam-eval-b"><button class="btn" data-action="impr" data-eval="${esc(ev.id)}" title="Imprimer l'énoncé pour le faire sur papier">${icone('telecharger')} Imprimer</button>
           <button class="btn" data-action="imprc" data-eval="${esc(ev.id)}" title="Imprimer le corrigé détaillé">Corrigé</button>
@@ -148,12 +161,14 @@ export function vueExamen(el, params = []) {
       if (!tous.length) { b.disabled = false; b.textContent = 'Aucun exercice'; return; }
       lancer(melanger(tous).slice(0, +pref.n));
     }
+    const champ = b.dataset.champ || 'evaluations';
     if (b.dataset.action === 'eval') {
-      const ev = (await chargerEvaluations(pref.mid)).find((x) => x.id === b.dataset.eval); if (!ev) return;
-      lancer(ev.exercices.map((x) => ({ ...x, _cle: `${pref.mid}/eval/${ev.id}/${x.id}`, _ou: ev.titre })), ev.duree || 100);
+      const ev = (await chargerEvaluations(pref.mid, champ)).find((x) => x.id === b.dataset.eval); if (!ev) return;
+      const type = champ === 'examens' ? 'exam' : 'eval';
+      lancer(ev.exercices.map((x) => ({ ...x, _cle: `${pref.mid}/${type}/${ev.id}/${x.id}`, _ou: ev.titre })), ev.duree || (type === 'exam' ? 30 : 100));
     }
     if (b.dataset.action === 'impr' || b.dataset.action === 'imprc') {
-      const ev = (await chargerEvaluations(pref.mid)).find((x) => x.id === b.dataset.eval);
+      const ev = (await chargerEvaluations(pref.mid, champ)).find((x) => x.id === b.dataset.eval);
       if (ev) imprimerEvaluation(ev, b.dataset.action === 'imprc');
     }
     if (b.dataset.action === 'fin') bilan();

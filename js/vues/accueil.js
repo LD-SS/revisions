@@ -15,7 +15,7 @@ function lienExo(cle) {
   const [mid, cid, ...r] = cle.split('/'); const eid = r.join('/');
   if (mid === 'dessin' && cid === 'hasard') return `#/dessin/hasard/${eid}`;
   if (cid === 'schemas') { const c = chapitreSchema(matieres().find((x) => x.id === mid), eid); return c ? `#/m/${mid}/${c}/exercices/sch-${encodeURIComponent(eid)}` : `#/m/${mid}/schemas/${eid}`; }
-  if (cid === 'eval') return `#/examen/eval/${mid}/${eid}`;
+  if (cid === 'eval' || cid === 'exam') return `#/examen/${cid}/${mid}/${eid}`;
   return `#/m/${mid}/${cid}/exercices/${eid}`;
 }
 
@@ -27,6 +27,7 @@ export function vueAccueil(el) {
     if (cid === 'schemas') { const c = chapitreSchema(m, k3); return [m, m?.chapitres.find((x) => x.id === c)?.titre || 'Exercice sur schéma']; }
     if (cid === 'hasard') return [m, 'Pièce au hasard'];
     if (cid === 'eval') return [m, 'Évaluation type'];
+    if (cid === 'exam') return [m, `Examen · ${m?.chapitres.find((c) => k3 && String(k3).replace(/^exam-/, '').startsWith(c.id.slice(0, 4)))?.titre || 'compréhension'}`];
     return [m, m?.chapitres.find((c) => c.id === cid)?.titre || cid];
   };
 
