@@ -1394,3 +1394,14 @@ body.sim-large .sim-barre select{max-width:210px}
 .calc-res .katex{font-size:1.05em}
 .calc-approx{font-size:13px;font-weight:500;color:var(--muted)}
 .calc-t.frac,.calc-t.sd{font-weight:700;color:var(--accent);border-color:var(--accent)}
+
+/* v1.56.0 — menu : noms de matières complets, jamais cachés */
+@media (min-width:641px){
+  .topbar .brand{margin-right:auto}
+  .topbar .tabs{order:3;flex:1 1 100%;flex-wrap:wrap;overflow:visible;gap:4px;padding-top:2px}
+  .topbar .tab{min-height:36px;padding:6px 10px}
+}
+@media (max-width:640px){
+  .botnav a{font-size:10.5px;padding:5px 1px}
+  .botnav a span{white-space:normal;text-align:center;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.3em}
+}
