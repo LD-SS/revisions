@@ -30,7 +30,7 @@ import { demarrerSynchro, adopterCompte } from './synchro.js';
 import { exigerAcces, ecranPerte } from './vues/acces.js';
 import { installerCalc } from './calc.js';
 
-const VERSION = '1.59.0 (onglet Formules dans le cours et les exercices)';
+const VERSION = '1.60.0 (volet Formules à côté de l\'exercice)';
 window.__version = VERSION;
 const vue = document.getElementById('vue');
 let nettoyer = null; // fonction fournie par la page affichée, appelée avant d'en changer
@@ -125,6 +125,7 @@ async function router() {
 
   if (typeof nettoyer === 'function') nettoyer();
   nettoyer = null;
+  document.body.classList.remove('fo-ouvert');   // volet « Formules » : seulement dans le cours et les exercices
   rendreOnglets(route);
 
   // Chaque page reçoit un conteneur neuf : ses écouteurs disparaissent avec elle.
