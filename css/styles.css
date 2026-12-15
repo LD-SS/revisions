@@ -22,7 +22,7 @@
 
 /* ===================== 1. THÈME ===================== */
 :root{
-  --bg:#f3f5f8; --panel:#ffffff; --panel2:#f7f9fc; --text:#18212d; --muted:#5a6577;
+  --bg:#f3f5f8; --panel:#ffffff; --panel2:#f7f9fc; --text:#18212d; --muted:#46505f;
   --border:#d8dee8; --accent:#1d5fd1; --accent-weak:#e6eeff; --on-accent:#fff;
   --ok:#1b7f47; --ok-weak:#e2f4e9; --warn:#a15c00; --warn-weak:#fff2dc;
   --bad:#c42b2b; --bad-weak:#fde8e8; --code:#eef2f7;
@@ -33,7 +33,7 @@
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#0e131a; --panel:#161d27; --panel2:#1b2430; --text:#e5eaf1; --muted:#97a3b6;
+    --bg:#0e131a; --panel:#161d27; --panel2:#1b2430; --text:#e5eaf1; --muted:#b3bdcc;
     --border:#2a3545; --accent:#6aa3ff; --accent-weak:#1a2944; --on-accent:#0b1320;
     --ok:#4cc38a; --ok-weak:#15302a; --warn:#f0b357; --warn-weak:#38290f;
     --bad:#ff7a7a; --bad-weak:#3b1b1f; --code:#1f2935; --shadow:none;
@@ -42,7 +42,7 @@
   }
 }
 :root[data-theme="dark"]{
-  --bg:#0e131a; --panel:#161d27; --panel2:#1b2430; --text:#e5eaf1; --muted:#97a3b6;
+  --bg:#0e131a; --panel:#161d27; --panel2:#1b2430; --text:#e5eaf1; --muted:#b3bdcc;
   --border:#2a3545; --accent:#6aa3ff; --accent-weak:#1a2944; --on-accent:#0b1320;
   --ok:#4cc38a; --ok-weak:#15302a; --warn:#f0b357; --warn-weak:#38290f;
   --bad:#ff7a7a; --bad-weak:#3b1b1f; --code:#1f2935; --shadow:none;
@@ -1395,13 +1395,70 @@ body.sim-large .sim-barre select{max-width:210px}
 .calc-approx{font-size:13px;font-weight:500;color:var(--muted)}
 .calc-t.frac,.calc-t.sd{font-weight:700;color:var(--accent);border-color:var(--accent)}
 
-/* v1.56.0 — menu : noms de matières complets, jamais cachés */
-@media (min-width:641px){
-  .topbar .brand{margin-right:auto}
-  .topbar .tabs{order:3;flex:1 1 100%;flex-wrap:wrap;overflow:visible;gap:4px;padding-top:2px}
-  .topbar .tab{min-height:36px;padding:6px 10px}
-}
+/* v1.56.0 — barre du bas (téléphone) : noms sur 2 lignes */
 @media (max-width:640px){
   .botnav a{font-size:10.5px;padding:5px 1px}
   .botnav a span{white-space:normal;text-align:center;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.3em}
 }
+
+/* =====================================================================
+   v1.57.0 — ergonomie
+   ===================================================================== */
+/* 1. lisibilité : petites infos plus grandes */
+.tile p{font-size:14.5px}
+.prog-t{font-size:14px}
+.continuer .muted,.plus-l .muted{font-size:14px}
+.rv-l>span:nth-child(2) .muted{font-size:13.5px}
+.crumb{font-size:13px}
+/* 2. cours vides : petites cartes grisées « Bientôt » */
+.bientot-liste{display:flex;flex-wrap:wrap;gap:10px;margin:-4px 0 16px}
+.tile-bientot{display:flex;align-items:center;gap:10px;padding:10px 14px;border-style:dashed;opacity:.8;flex:1 1 230px;max-width:340px}
+.tile-bientot .m-ic{width:34px;height:34px;background:var(--panel2);color:var(--muted)}
+.tile-bientot .m-ic svg{width:18px;height:18px}
+.tile-bientot>span:last-child{display:flex;flex-direction:column;font-size:14.5px}
+/* 3. générateur de synthèse unique */
+.gen-l{cursor:default}
+.gen-choix{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.gen-choix select{min-width:220px}
+/* 4. contenu de chaque chapitre */
+.ch-puces{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
+.ch-puce{display:inline-flex;align-items:center;gap:4px;font-size:13.5px;font-weight:600;padding:2px 9px;border-radius:999px;border:1.5px solid}
+.ch-puce.oui{color:var(--ok);border-color:var(--ok)}
+.ch-puce.non{color:var(--muted);border-color:var(--border);font-weight:500}
+/* 5. pastilles de couleur des exercices */
+.ex-groupes{margin:-4px 0 12px}
+.ex-grp{margin-bottom:8px}
+.ex-grp-t{display:block;font-size:14px;font-weight:700;color:var(--mt);margin-bottom:4px}
+.ex-groupes .ex-points{gap:7px;margin:0}
+.ex-groupes .ex-pt{width:34px;height:34px;border-radius:50%;border:2.5px solid var(--border);background:var(--panel);color:var(--muted);font-size:14px;font-weight:700}
+.ex-groupes .ex-pt.ok{border-color:var(--ok);color:var(--ok);background:var(--panel)}
+.ex-groupes .ex-pt.mid{border-color:var(--warn);color:var(--warn);background:var(--panel)}
+.ex-groupes .ex-pt.ko{border-color:var(--bad);color:var(--bad);background:var(--panel)}
+.ex-groupes .ex-pt.actif{box-shadow:0 0 0 3px var(--panel),0 0 0 6px var(--mt)}
+.ex-leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13.5px;color:var(--muted);margin:6px 0 0}
+.ex-leg-ok{color:var(--ok)}.ex-leg-mid{color:var(--warn)}.ex-leg-ko{color:var(--bad)}
+/* 6. aide de l'accueil repliée */
+.aide-accueil{margin:4px 0 8px}
+.aide-accueil>summary{list-style:none;cursor:pointer;display:inline-flex}
+.aide-accueil>summary::-webkit-details-marker{display:none}
+.aide-accueil[open]>summary{margin-bottom:10px}
+/* 7. examen blanc : un onglet par cours */
+.exam-onglets{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.exam-on{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:14px;font-weight:600;padding:7px 12px;border-radius:9px;border:1.5px solid var(--border);background:var(--panel);color:var(--muted);cursor:pointer}
+.exam-on svg{width:17px;height:17px}
+.exam-on.mc svg{color:var(--mt)}
+.exam-on.actif{border-color:var(--mt,var(--accent));background:var(--mw,var(--accent-weak));color:var(--mt,var(--accent))}
+.exam-on:not(.mc).actif{border-color:var(--accent);background:var(--accent-weak);color:var(--accent)}
+/* 8. menu « Cours ▾ » (ordinateur) */
+.topbar .tabs{overflow:visible}
+.nav-cours{position:relative}
+.nav-cours>summary{list-style:none;cursor:pointer}
+.nav-cours>summary::-webkit-details-marker{display:none}
+.nav-cours .nc-fl{font-size:12px;margin-left:-2px}
+.nav-cours[open]>summary{background:var(--panel2);color:var(--text)}
+.nc-liste{position:absolute;top:calc(100% + 6px);left:0;z-index:40;min-width:330px;background:var(--panel);border:1px solid var(--border);border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.14);padding:6px;display:flex;flex-direction:column;gap:2px}
+.nc-l{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;text-decoration:none;color:var(--text);font-weight:600;font-size:14.5px}
+.nc-l svg{width:19px;height:19px;flex:none}
+.nc-l.mc svg{color:var(--mt)}
+.nc-l.mc:hover,.nc-l.mc.active{background:var(--mw);color:var(--mt)}
+.nc-bientot{color:var(--muted);font-weight:500;opacity:.75;cursor:default}
