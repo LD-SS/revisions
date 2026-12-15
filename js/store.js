@@ -91,13 +91,14 @@ export async function chargerSchemas(mid) {
   return d;
 }
 
-/** Évaluations types d'une matière (fichier indiqué par « evaluations » dans index.json). */
-export async function chargerEvaluations(mid) {
+/** Évaluations d'une matière : champ « evaluations » (évaluations types du prof) ou « examens »
+ *  (examens de compréhension, un par chapitre) dans index.json → { fichier, nb }. */
+export async function chargerEvaluations(mid, champ = 'evaluations') {
   const m = matiere(mid);
-  if (!m?.evaluations) return [];
-  const cle = `${mid}/evaluations`;
+  if (!m?.[champ]) return [];
+  const cle = `${mid}/${champ}`;
   if (!chapitresEnMemoire.has(cle)) {
-    const d = await lireJson(`content/${m.evaluations.fichier}`);
+    const d = await lireJson(`content/${m[champ].fichier}`);
     chapitresEnMemoire.set(cle, Array.isArray(d.evaluations) ? d.evaluations : []);
   }
   return chapitresEnMemoire.get(cle);

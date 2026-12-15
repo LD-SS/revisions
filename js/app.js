@@ -30,7 +30,7 @@ import { demarrerSynchro, adopterCompte } from './synchro.js';
 import { exigerAcces, ecranPerte } from './vues/acces.js';
 import { installerCalc } from './calc.js';
 
-const VERSION = '1.57.0 (ergonomie : menu Cours, lisibilité, pastilles, examen par cours)';
+const VERSION = '1.58.0 (examens de compréhension par chapitre, questions à choix)';
 window.__version = VERSION;
 const vue = document.getElementById('vue');
 let nettoyer = null; // fonction fournie par la page affichée, appelée avant d'en changer

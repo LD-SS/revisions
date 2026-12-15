@@ -85,7 +85,7 @@ export function lecteurExercices(conteneur, tous, options = {}) {
     });
   }
   function nouvelleListe(liste, pos = 0) { etat.liste = liste; etat.pos = Math.max(0, Math.min(pos, liste.length - 1)); reset(); afficher(); }
-  function reset() { etat.vus = 0; etat.indice = false; etat.rep = false; etat.dev = new Set(); etat.saisie = {}; etat.verif = new Set(); }
+  function reset() { etat.vus = 0; etat.indice = false; etat.rep = false; etat.dev = new Set(); etat.saisie = {}; etat.verif = new Set(); etat.qcm = {}; }
 
   function afficher() {
     if (!tous.length) {
@@ -151,7 +151,19 @@ export function lecteurExercices(conteneur, tous, options = {}) {
     if (ans !== 0 && (pres(x * 1000, ans) || pres(x / 1000, ans))) return { ok: false, msg: "Vérifie l'unité (×1000)" };
     return { ok: false, msg: 'Pas encore' };
   }
+  /** Question à choix : { choix:[…], bonne:k, pourquoi:[…] } — on clique une réponse, l'appli explique pourquoi elle est juste ou fausse. */
+  function qcm(it, i) {
+    const k = etat.qcm[i]; const fait = k !== undefined;
+    return `<div class="ex-qcm ${fait ? 'fait' : ''}">${it.choix.map((c, j) => {
+      const cls = !fait ? '' : j === it.bonne ? 'bon' : j === k ? 'faux' : 'autre';
+      return `<button class="ex-qcm-c ${cls}" data-action="qcm" data-i="${i}" data-k="${j}" ${fait ? 'disabled' : ''}><span class="ex-qcm-l">${'ABCDEFGH'[j]}</span><span>${enLigne(c)}</span></button>`;
+    }).join('')}
+      ${fait ? `<div class="ex-qcm-exp ${k === it.bonne ? 'ok' : 'ko'}"><b>${k === it.bonne ? `${icone('check')} Juste !` : `${icone('croix')} Pas tout à fait.`}</b>
+        ${it.pourquoi?.[k] ? `<div>${texte(it.pourquoi[k])}</div>` : ''}
+        ${k !== it.bonne && it.pourquoi?.[it.bonne] ? `<div class="ex-qcm-bon"><b>La bonne réponse (${'ABCDEFGH'[it.bonne]})</b> : ${texte(it.pourquoi[it.bonne])}</div>` : ''}</div>` : ''}</div>`;
+  }
   function cases(it, i) {
+    if (Array.isArray(it.choix) && it.choix.length) return qcm(it, i);
     if (!Array.isArray(it.val) || !it.val.length) return '';
     const vu = etat.verif.has(i);
     const champs = it.val.map((b, k) => {
@@ -170,9 +182,12 @@ export function lecteurExercices(conteneur, tous, options = {}) {
   const etape = (n, titre, corps, cls = '') => `<section class="ex-etape ${cls}"><h4 class="ex-et-t"><span class="ex-et-n">${n}</span>${titre}</h4>${corps}</section>`;
   /** Note proposée d'après les cases : toutes justes = Juste, au moins la moitié = Presque, sinon Faux. */
   function noteAuto(e) {
-    const bs = e.items.flatMap((it, i) => (it.val || []).map((b, k) => [i, k, b]));
-    if (!bs.length || bs.some(([i]) => !etat.verif.has(i))) return null;
-    const ok = bs.filter(([i, k, b]) => jugerCase(etat.saisie[`${i}/${k}`], b).ok).length;
+    const bs = e.items.flatMap((it, i) => (it.choix?.length ? [] : (it.val || []).map((b, k) => [i, k, b])));
+    const qs = e.items.map((it, i) => [it, i]).filter(([it]) => it.choix?.length);
+    if (!bs.length && !qs.length) return null;
+    if (bs.some(([i]) => !etat.verif.has(i)) || qs.some(([, i]) => etat.qcm[i] === undefined)) return null;
+    const ok = bs.filter(([i, k, b]) => jugerCase(etat.saisie[`${i}/${k}`], b).ok).length + qs.filter(([it, i]) => etat.qcm[i] === it.bonne).length;
+    bs.push(...qs);
     return { r: ok === bs.length ? 'ok' : ok >= bs.length / 2 ? 'mid' : 'ko', ok, n: bs.length };
   }
   function boutonsNote(auto) {
@@ -193,7 +208,7 @@ export function lecteurExercices(conteneur, tous, options = {}) {
     if (e.type === 'dessin') return carteDessin(e, t);
     const note = t[cle(e)];
     const avecDev = e.items.map((it) => (it.etapes || []).length > 0);
-    const avecCases = e.items.some((it) => it.val?.length);
+    const avecCases = e.items.some((it) => it.val?.length || it.choix?.length);
     const items = e.items.map((it, i) => `<li>${lettreItem(e, it, i)}<div>${texte(it.q)}${cases(it, i)}</div></li>`).join('');
     let n = 0;
     // 1. Énoncé
@@ -209,8 +224,8 @@ export function lecteurExercices(conteneur, tous, options = {}) {
         ${e.simu ? `<button class="btn ex-simu" data-action="simu" title="Ouvrir ce circuit dans le simulateur : changer les valeurs et voir ce qui se passe">${icone('eclair')} Voir dans le simulateur</button>` : ''}`) : '';
     // 3. Questions
     const questions = etape(++n, 'Questions', `
-        <ol class="ex-items ${e.items.length > 1 ? '' : 'seul'}">${items}</ol>
-        ${!etat.rep ? `<p class="ex-papier">${icone('crayon')} ${avecCases ? 'Résous sur ta feuille, tape tes résultats dans les cases et clique sur « Vérifier ».' : 'Résous sur ta feuille, puis ouvre la correction.'}</p>` : ''}
+        <ol class="ex-items ${e.items.length > 1 && !e.items.some((it) => it.choix?.length || String(it.q || '').length > 70) ? '' : 'seul'}">${items}</ol>
+        ${!etat.rep ? `<p class="ex-papier">${icone('crayon')} ${avecCases ? 'Résous sur ta feuille, puis tape tes résultats dans les cases (« Vérifier ») ou clique ta réponse.' : 'Résous sur ta feuille, puis ouvre la correction.'}</p>` : ''}
         ${e.indice && etat.indice ? `<div class="ex-indice">${icone('ampoule')}<div>${texte(e.indice)}</div></div>` : ''}
         <div class="ex-outils">${e.indice && !etat.indice && !etat.rep ? `<button class="btn" data-action="indice">${icone('ampoule')} Un indice</button>` : ''}${boutonCalc()}</div>`);
     // 4. Correction
@@ -378,6 +393,7 @@ export function lecteurExercices(conteneur, tous, options = {}) {
       etat.dev = etat.dev.size >= idx.length ? new Set() : new Set(idx); afficher();
     },
     indice: () => { etat.indice = true; afficher(); },
+    qcm: (b) => { const i = +b.dataset.i; if (etat.qcm[i] === undefined) { etat.qcm[i] = +b.dataset.k; afficher(); } },
     verif: (b) => {
       const i = +b.dataset.i; etat.verif.add(i); afficher();
       conteneur.querySelector(`[data-case="${i}/0"]`)?.closest('.ex-cases')?.scrollIntoView({ block: 'nearest' });
