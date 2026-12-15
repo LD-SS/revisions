@@ -1489,3 +1489,26 @@ body.sim-large .sim-barre select{max-width:210px}
 .ie-choix li{margin:2px 0}
 .exam-chaps .exam-eval{margin-top:0}
 .ex-items.seul{gap:16px}
+
+/* =====================================================================
+   v1.59.0 — onglet « Formules » dans le cours et les exercices
+   ===================================================================== */
+.fo-onglet{position:fixed;right:0;top:42%;z-index:45;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 7px;border:1.5px solid var(--mt,var(--accent));border-right:none;border-radius:12px 0 0 12px;background:var(--mw,var(--accent-weak));color:var(--mt,var(--accent));font:inherit;font-weight:700;font-size:14px;cursor:pointer;box-shadow:-3px 3px 12px rgba(0,0,0,.12)}
+.fo-onglet span{writing-mode:vertical-rl;transform:rotate(180deg);letter-spacing:.04em}
+.fo-onglet svg{width:20px;height:20px}
+.fo-zone.ouvert .fo-onglet{display:none}
+.fo-volet{position:fixed;top:0;right:0;bottom:0;z-index:60;width:min(460px,94vw);background:var(--panel);border-left:3px solid var(--mt,var(--accent));box-shadow:-8px 0 30px rgba(0,0,0,.18);display:flex;flex-direction:column}
+.fo-volet[hidden]{display:none}
+.fo-tete{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-bottom:1px solid var(--border);color:var(--mt,var(--accent))}
+.fo-tete b{display:flex;align-items:center;gap:6px;font-size:15px}
+.fo-tete svg{width:18px;height:18px}
+.fo-corps{overflow:auto;padding:4px 14px 24px}
+.fo-corps h4{margin:16px 0 6px;color:var(--mt,var(--accent));font-size:15px}
+.fo-corps .bloc{margin:8px 0}
+.fo-corps table{font-size:13.5px}
+@media (max-width:640px){
+  .fo-onglet{top:auto;bottom:calc(76px + env(safe-area-inset-bottom));padding:10px 6px}
+  .fo-volet{width:100vw;border-left:none}
+}
+.fo-corps .katex-display{overflow-x:auto;overflow-y:hidden;padding:2px 0}
+.fo-corps .katex{font-size:1.02em}
