@@ -1512,3 +1512,16 @@ body.sim-large .sim-barre select{max-width:210px}
 }
 .fo-corps .katex-display{overflow-x:auto;overflow-y:hidden;padding:2px 0}
 .fo-corps .katex{font-size:1.02em}
+/* v1.60.0 — le volet « Formules » ne cache plus l'exercice */
+.fo-volet{top:var(--fo-haut,0);width:var(--fo-w,440px);max-width:94vw}
+.fo-poignee{position:absolute;left:-7px;top:0;bottom:0;width:12px;cursor:ew-resize;touch-action:none;z-index:2}
+.fo-poignee::after{content:"";position:absolute;left:3px;top:50%;width:5px;height:44px;margin-top:-22px;border-radius:3px;background:var(--mt,var(--accent));opacity:.55}
+.fo-poignee:hover::after{opacity:1}
+@media (min-width:641px){
+  body.fo-ouvert main{width:auto;margin-left:0;margin-right:var(--fo-w,440px);max-width:none}
+}
+@media (max-width:640px){
+  .fo-volet{top:auto;bottom:calc(64px + env(safe-area-inset-bottom));height:48vh;width:100vw;max-width:none;border-left:none;border-top:3px solid var(--mt,var(--accent));box-shadow:0 -8px 24px rgba(0,0,0,.18);border-radius:14px 14px 0 0}
+  .fo-poignee{display:none}
+  body.fo-ouvert main{padding-bottom:52vh}
+}
