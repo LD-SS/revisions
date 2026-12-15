@@ -30,7 +30,7 @@ import { demarrerSynchro, adopterCompte } from './synchro.js';
 import { exigerAcces, ecranPerte } from './vues/acces.js';
 import { installerCalc } from './calc.js';
 
-const VERSION = '1.56.0 (menu : noms des matières complets)';
+const VERSION = '1.57.0 (ergonomie : menu Cours, lisibilité, pastilles, examen par cours)';
 window.__version = VERSION;
 const vue = document.getElementById('vue');
 let nettoyer = null; // fonction fournie par la page affichée, appelée avant d'en changer
@@ -65,6 +65,22 @@ document.getElementById('btn-theme').addEventListener('click', () => {
 let routeAffichee = [''];
 const infoDemandes = () => `${window.__nbDemandes} demande${window.__nbDemandes > 1 ? 's' : ''} à traiter dans Outils › Membres :\n${(window.__detailDemandes || []).map((x) => `• ${x}`).join('\n')}`;
 const pastille = () => (window.__nbDemandes ? `<span class="pastille" title="${esc(infoDemandes())}">${window.__nbDemandes}</span>` : '');
+/** Menu « Cours ▾ » (ordinateur) : un seul bouton ; la liste s'ouvre au clic. Les cours sans chapitre sont grisés « bientôt ». */
+function menuCours(route, surMatiere) {
+  const ici = matieres().find(surMatiere);
+  const lien = (m) => (m.chapitres.length
+    ? `<a class="nc-l mc ${surMatiere(m) ? 'active' : ''}" ${styleMatiere(m)} href="#/m/${esc(m.id)}">${icone(m.icone)}<span>${esc(m.nom)}</span></a>`
+    : `<span class="nc-l nc-bientot">${icone(m.icone)}<span>${esc(nomCourt(m))} · bientôt</span></span>`);
+  return `<details class="nav-cours ${ici ? 'mc' : ''}" ${ici ? styleMatiere(ici) : ''}>
+    <summary class="tab ${ici ? 'active mc' : ''}" ${ici ? styleMatiere(ici) : ''}>${icone(ici ? ici.icone : 'livre')}<span class="txt">${esc(ici ? nomCourt(ici) : 'Cours')}</span><span class="nc-fl" aria-hidden="true">▾</span></summary>
+    <div class="nc-liste">${matieres().filter((m) => m.chapitres.length).map(lien).join('')}${matieres().filter((m) => !m.chapitres.length).map(lien).join('')}</div>
+  </details>`;
+}
+// ferme le menu « Cours » quand on clique ailleurs ou qu'on choisit un cours
+document.addEventListener('click', (e) => {
+  const d = document.querySelector('.nav-cours[open]');
+  if (d && (!d.contains(e.target) || e.target.closest('.nc-l'))) d.open = false;
+});
 function rendreOnglets(route) {
   routeAffichee = route;
   const actif = (cond) => (cond ? 'active' : '');
@@ -72,15 +88,14 @@ function rendreOnglets(route) {
   const surMatiere = (m) => route[0] === 'm' && route[1] === m.id && route[2] !== 'generateur';
   const tabs = [
     `<a class="tab ${actif(route[0] === '')}" href="#/">${icone('accueil')}<span class="txt">Accueil</span></a>`,
-    ...matieres().map((m) => `<a class="tab mc ${actif(surMatiere(m))}" ${styleMatiere(m)} href="#/m/${esc(m.id)}" title="${esc(m.nom)}">
-      ${icone(m.icone)}<span class="txt">${esc(nomCourt(m))}</span></a>`),
+    menuCours(route, surMatiere),
     `<a class="tab ${actif(route[0] === 'examen')}" href="#/examen">${icone('examen')}<span class="txt">Examen blanc</span></a>`,
     `<a class="tab ${actif(enPlus && route[0] !== 'examen')}" href="#/plus" ${window.__admin && window.__nbDemandes ? `title="${esc(infoDemandes())}"` : ''}>${icone('plus')}<span class="txt">Outils</span>${window.__admin ? pastille() : ''}</a>`,
   ];
   document.getElementById('tabs').innerHTML = tabs.join('');
   const bas = [
     `<a class="${actif(route[0] === '')}" href="#/">${icone('accueil')}<span>Accueil</span></a>`,
-    ...matieres().map((m) => `<a class="mc ${actif(surMatiere(m))}" ${styleMatiere(m)} href="#/m/${esc(m.id)}">${icone(m.icone)}<span>${esc(m.mini || nomCourt(m).split(' ')[0])}</span></a>`),
+    ...matieres().filter((m) => m.chapitres.length).map((m) => `<a class="mc ${actif(surMatiere(m))}" ${styleMatiere(m)} href="#/m/${esc(m.id)}">${icone(m.icone)}<span>${esc(m.mini || nomCourt(m).split(' ')[0])}</span></a>`),
     `<a class="${actif(enPlus)}" href="#/plus" ${window.__admin && window.__nbDemandes ? `title="${esc(infoDemandes())}"` : ''}>${icone('plus')}<span>Outils</span>${window.__admin ? pastille() : ''}</a>`,
   ];
   document.getElementById('botnav').innerHTML = bas.join('');

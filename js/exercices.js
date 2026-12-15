@@ -109,13 +109,18 @@ export function lecteurExercices(conteneur, tous, options = {}) {
       ${SERIES.length ? `<div class="ex-filtres ex-series" role="radiogroup" aria-label="Type d'exercice">
         ${[['', 'Tous les types', tous.length], ...SERIES.map((v) => [v, v, tous.filter((e) => serieDe(e) === v).length])].map(([v, l, k]) => `<label class="chip"><input type="radio" name="exs" data-action="serie" value="${esc(v)}" ${v === etat.serie ? 'checked' : ''}><span>${esc(l)} <small>${k}</small></span></label>`).join('')}
       </div>` : ''}
-      <div class="ex-points" role="list" aria-label="Exercices">
-        ${etat.liste.map((e, i) => {
-          const note = t[cle(e)];
+      ${(() => {   // pastilles : vert = juste, orange = presque, rouge = faux, gris = pas fait ; rangées par type
+        const pt = (e, i) => { const note = t[cle(e)];
           return `<button class="ex-pt ${note ? note.r : ''} ${i === etat.pos ? 'actif' : ''}" data-action="aller" data-i="${i}"
-            title="${esc(e.titre || `Exercice ${i + 1}`)}${note ? ` — ${NOTES[note.r].lib}` : ''}" role="listitem">${i + 1}</button>`;
-        }).join('')}
-      </div>`;
+            title="${esc(e.titre || `Exercice ${i + 1}`)} — ${note ? NOTES[note.r].lib : 'pas fait'}" role="listitem">${i + 1}</button>`; };
+        const idx = etat.liste.map((e, i) => [e, i]);
+        const groupes = SERIES.length > 1 && !etat.serie
+          ? SERIES.map((s) => [s, idx.filter(([e]) => serieDe(e) === s)]).filter(([, l]) => l.length)
+          : [['', idx]];
+        return `<div class="ex-groupes">${groupes.map(([s, l]) => `<div class="ex-grp">${s ? `<span class="ex-grp-t">${esc(s)}</span>` : ''}
+          <div class="ex-points" role="list" aria-label="Exercices${s ? ` : ${esc(s)}` : ''}">${l.map(([e, i]) => pt(e, i)).join('')}</div></div>`).join('')}
+          <p class="ex-leg"><span class="ex-leg-ok">● juste</span><span class="ex-leg-mid">● presque</span><span class="ex-leg-ko">● faux</span><span class="ex-leg-vide">○ pas fait</span></p></div>`;
+      })()}`;
     conteneur.innerHTML = `<div class="fc-wrap ex-wrap">${barre}${n ? carte(etat.liste[etat.pos], t) : `
       <div class="panel empty"><p class="muted">Aucun exercice pour ce filtre.</p>
       <button class="btn" data-action="tous">Voir tous les exercices</button></div>`}</div>`;
